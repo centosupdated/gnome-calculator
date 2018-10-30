@@ -1,22 +1,26 @@
 Name:           gnome-calculator
-Version:        3.22.3
+Version:        3.28.2
 Release:        1%{?dist}
 Summary:        A desktop calculator
 
 License:        GPLv3+
 URL:            https://wiki.gnome.org/Apps/Calculator
-Source0:        https://download.gnome.org/sources/%{name}/3.22/%{name}-%{version}.tar.xz
+Source0:        https://download.gnome.org/sources/%{name}/3.28/%{name}-%{version}.tar.xz
+# Fix the build with Python 2
+Patch0:         gnome-calculator-python2.patch
 
 BuildRequires:  desktop-file-utils
 BuildRequires:  gettext
-BuildRequires:  intltool
 BuildRequires:  itstool
+BuildRequires:  libmpc-devel
 BuildRequires:  libsoup-devel
+BuildRequires:  meson
 BuildRequires:  mpfr-devel
 BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gtk+-3.0)
 BuildRequires:  pkgconfig(gtksourceview-3.0)
 BuildRequires:  pkgconfig(libxml-2.0)
+BuildRequires:  vala
 BuildRequires:  /usr/bin/appstream-util
 
 Provides:  gcalctool = 6.6.2-3
@@ -30,23 +34,22 @@ to do its arithmetic to give a high degree of accuracy.
 
 
 %prep
-%setup -q
+%autosetup -p1
 
 
 %build
-%configure --disable-static
-make %{?_smp_mflags}
+%meson
+%meson_build
 
 
 %install
-%make_install
-find %{buildroot} -name '*.la' -delete
+%meson_install
 %find_lang %{name} --with-gnome --all-name
 
 
 %check
-appstream-util validate-relax --nonet %{buildroot}/%{_datadir}/appdata/gnome-calculator.appdata.xml
-desktop-file-validate %{buildroot}/%{_datadir}/applications/gnome-calculator.desktop
+appstream-util validate-relax --nonet %{buildroot}/%{_datadir}/metainfo/org.gnome.Calculator.appdata.xml
+desktop-file-validate %{buildroot}/%{_datadir}/applications/org.gnome.Calculator.desktop
 
 
 %postun
@@ -64,18 +67,28 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %license COPYING
 %{_bindir}/gcalccmd
 %{_bindir}/gnome-calculator
-%{_libdir}/gnome-calculator/
 %{_libexecdir}/gnome-calculator-search-provider
-%{_datadir}/appdata/gnome-calculator.appdata.xml
-%{_datadir}/applications/gnome-calculator.desktop
+%{_datadir}/applications/org.gnome.Calculator.desktop
 %{_datadir}/dbus-1/services/org.gnome.Calculator.SearchProvider.service
 %{_datadir}/glib-2.0/schemas/org.gnome.calculator.gschema.xml
 %{_datadir}/gnome-shell/
+%{_datadir}/icons/hicolor/*/apps/gnome-calculator.png
+%{_datadir}/icons/hicolor/scalable/apps/gnome-calculator-symbolic.svg
+%{_datadir}/metainfo/org.gnome.Calculator.appdata.xml
 %{_mandir}/man1/gnome-calculator.1*
 %{_mandir}/man1/gcalccmd.1*
 
 
 %changelog
+* Tue Jun 26 2018 Kalev Lember <klember@redhat.com> - 3.28.2-1
+- Update to 3.28.2
+- Resolves: #1567475
+
+* Mon Apr 09 2018 Kalev Lember <klember@redhat.com> - 3.28.1-1
+- Update to 3.28.1
+- Switch to the meson build system
+- Resolves: #1567475
+
 * Wed Feb 22 2017 Matthias Clasen <mclasen@redhat.com> - 3.22.3-1
 - Rebase to 3.22.3
   Resolves: rhbz#1386880
