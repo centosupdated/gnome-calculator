@@ -1,6 +1,6 @@
 Name:           gnome-calculator
 Version:        3.28.2
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        A desktop calculator
 
 License:        GPLv3+
@@ -24,6 +24,11 @@ BuildRequires:  /usr/bin/appstream-util
 Provides:  gcalctool = 6.6.2-3
 Obsoletes: gcalctool < 6.6.2-3
 
+Patch10001: 0001-Implemented-exchange-rate-refresh-interval-setting.patch
+Patch10002: 0002-currency-provider-Don-t-ever-download-rates-if-refre.patch
+Patch10003: 0003-gnome-calculator-Update-refresh-interval-when-change.patch
+Patch10004: 0004-Conversion-ui-improvements-72.patch
+Patch10005: 0005-math-converter-Hide-currency-conversion-UI-if-there-.patch
 
 %description
 gnome-calculator is a powerful graphical calculator with financial,
@@ -68,6 +73,10 @@ desktop-file-validate %{buildroot}/%{_datadir}/applications/org.gnome.Calculator
 
 
 %changelog
+* Thu Jul 15 2021 Ray Strode <rstrode@redhat.com> - 3.28.2-2
+- Allow disabling downloading by setting refresh interval to 0
+  Resolves: #1957705
+
 * Tue Jun 26 2018 Kalev Lember <klember@redhat.com> - 3.28.2-1
 - Update to 3.28.2
 
